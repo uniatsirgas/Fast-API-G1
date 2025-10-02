@@ -46,7 +46,7 @@ app/
 # Crear el virtualenv
 python -m venv .venv
 # Activarlo
-.\.venv\Scripts\Activate.ps1
+.\venv\Scripts\Activate.ps1
 ```
 
 2. Instalar dependencias:
