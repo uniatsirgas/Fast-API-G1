@@ -1,41 +1,134 @@
-# User Entries – FastAPI Project
+# Notes MVP API
 
-Proyecto simple con **FastAPI** que ofrece endpoints para **crear, listar, obtener, actualizar y borrar** usuarios.  
-Almacenamiento en memoria (sin BD) para máxima simplicidad.
+> Pequeña API REST construida con FastAPI para gestionar notas (MVP).
 
-## Endpoints
+Este repositorio contiene una aplicación mínima que permite crear, listar, obtener, actualizar y borrar notas en memoria. Está pensada como ejemplo didáctico o punto de partida para un proyecto más completo.
 
-- **POST /users**
-  - Crea un usuario.
-  - Body: `{ "username": "john", "email": "john@example.com", "full_name": "John Doe" }`
-  - Respuesta 201: `User`
+## Características
 
-- **GET /users**
-  - Lista todos los usuarios.
+- API REST con FastAPI
+- Almacenamiento en memoria (lista Python) — no persistente
+- Esquemas de validación con Pydantic
+- Tests básicos con pytest
 
-- **GET /users/{user_id}**
-  - Obtiene un usuario por ID.
+## Estructura del proyecto
 
-- **PUT /users/{user_id}**
-  - Actualiza `email` y/o `full_name`.
+```
+app/
+  main.py            # Entrypoint de FastAPI
+  requirements.txt   # Dependencias del proyecto
+  models/
+    item.py          # Modelos Pydantic (Note, NoteCreate)
+  routes/
+    sample.py        # Router con endpoints /api/notes
+  tests/
+    test_notes.py    # Tests para las rutas de notas
+    test_sample.py   # Tests adicionales / ejemplo
+```
 
-- **DELETE /users/{user_id}**
-  - Elimina un usuario por ID.
+## Tecnologías
 
-> Regla: `username` único (case-insensitive).
+- Python
+- FastAPI
+- Pydantic
+- Uvicorn (servidor ASGI)
+- pytest (tests)
 
-## Estructura
-Ver carpeta `app/` (modelos, rutas, tests).
+## Requisitos
 
-## Puesta en marcha
+- Python 3.8+ (compatible con versiones recientes)
+
+## Instalación (Windows PowerShell)
+
+1. Crear y activar un entorno virtual (recomendado):
+
+```powershell
+# Crear el virtualenv
+python -m venv .venv
+# Activarlo
+.\.venv\Scripts\Activate.ps1
+```
+
+2. Instalar dependencias:
+
+```powershell
+pip install -r .\app\requirements.txt
+```
+
+## Ejecutar la aplicación
+
+En desarrollo con autoreload usando uvicorn:
+
+```powershell
+uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+```
+
+Luego abre en el navegador:
+
+- Documentación interactiva (Swagger): http://127.0.0.1:8000/docs
+- Redoc: http://127.0.0.1:8000/redoc
+
+También hay un endpoint de salud en la raíz:
+
+```http
+GET /
+Response: { "status": "ok", "message": "Notes MVP is running" }
+```
+
+## Endpoints principales (/api/notes)
+
+Base path: `/api/notes`
+
+- POST /api/notes/ — Crear una nota
+
+  - Body JSON: { "title": "Mi título", "content": "Texto de la nota" }
+  - Respuesta 201: objeto Note con campos `id` y `created_at`.
+
+- GET /api/notes/ — Listar todas las notas
+
+  - Respuesta 200: lista de objetos Note
+
+- GET /api/notes/{id} — Obtener una nota por id
+
+  - Respuesta 200: objeto Note o 404 si no existe
+
+- PUT /api/notes/{id} — Actualizar una nota (reemplazo)
+
+  - Body JSON: { "title": "Nuevo título", "content": "Nuevo contenido" }
+  - Respuesta 200: objeto Note actualizado o 404 si no existe
+
+- DELETE /api/notes/{id} — Borrar una nota
+  - Respuesta 204 No Content o 404 si no existe
+
+Ejemplo con PowerShell (crear nota):
+
+```powershell
+$body = @{title = 'Prueba'; content = 'Contenido de prueba'} | ConvertTo-Json
+Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/api/notes/ -Body $body -ContentType 'application/json'
+```
+
+Ejemplo con curl (alternativa):
 
 ```bash
-# (opcional) crear entorno
-python -m venv venv
-# Windows
-venv\Scripts\activate
-# Linux/macOS
-# source venv/bin/activate
+curl -X POST "http://127.0.0.1:8000/api/notes/" -H "Content-Type: application/json" -d '{"title":"Prueba","content":"Contenido"}'
+```
 
-pip install -r app/requirements.txt
-uvicorn app.main:app --reload
+## Tests
+
+Ejecutar tests con pytest desde la raíz del proyecto:
+
+```powershell
+pytest -q
+```
+
+Los tests usando `httpx` simulan peticiones a la app y validan comportamiento básico.
+
+## Limitaciones y siguientes pasos
+
+- Almacenamiento en memoria: los datos se pierden al reiniciar la app. Reemplazar por una base de datos (SQLite, PostgreSQL, etc.) para persistencia.
+- Autenticación/Autorización: añadir si se va a exponer públicamente.
+- Validaciones y campos opcionales: mejorar esquemas Pydantic según necesidades.
+
+## Contribuciones
+
+Pull requests bienvenidas. Para cambios importantes abrir un issue primero para discutir la dirección.

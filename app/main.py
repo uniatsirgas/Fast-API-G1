@@ -1,14 +1,17 @@
 from fastapi import FastAPI
-from app.routes.users import router as users_router
+from app.routes import sample
 
-app = FastAPI(
-    title="User Entries API",
-    description="API simple para crear, listar, obtener, actualizar y borrar usuarios.",
-    version="0.1.0",
-)
+app = FastAPI(title="Notes MVP API", version="0.1.0")
 
-app.include_router(users_router, prefix="/users", tags=["users"])
-
+# Health/root endpoint
 @app.get("/", tags=["health"])
 def root():
-    return {"status": "ok"}
+    return {"status": "ok", "message": "Notes MVP is running"}
+
+# Include the notes router (prefix is defined in the router)
+app.include_router(sample.router)
+
+
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run(app, host="127.0.0.1", port=8000)
